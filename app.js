@@ -126,12 +126,50 @@ function render() {
   renderNotes();
 }
 
-function translate() {
+function showCard(translated) {
+  const card = $("flashcard");
+  card.classList.toggle("flipped", translated);
+  card.firstElementChild.inert = translated;
+  card.lastElementChild.inert = !translated;
+  $("flip").hidden = !current;
+  $("flip").textContent = translated ? "↻ Show English" : "↻ Show Ganglanden";
+  $("go").hidden = translated;
+}
+
+$("flip").onclick = () => showCard(!$("flashcard").classList.contains("flipped"));
+$("flashcard").onclick = event => {
+  if (current && !event.target.closest("button, textarea, label") && !getSelection()?.toString()) {
+    $("flip").click();
+  }
+};
+
+const themePreference = matchMedia("(prefers-color-scheme: dark)");
+let chosenTheme;
+try { chosenTheme = localStorage.getItem("ganglanden-theme"); } catch {}
+function applyTheme() {
+  const dark = (chosenTheme || (themePreference.matches ? "dark" : "light")) === "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  $("theme").textContent = dark ? "Light" : "Dark";
+  $("theme").setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#112124" : "#f5f7f3";
+}
+$("theme").onclick = () => {
+  chosenTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("ganglanden-theme", chosenTheme); } catch {}
+  applyTheme();
+};
+themePreference.addEventListener("change", applyTheme);
+applyTheme();
+
+function translate(reveal = true) {
   const text = $("input").value.trim();
   if (!/[A-Za-z]/.test(text)) return;
   current = convertToGanglanden(text);
   announce("");
   render();
+  const moveFocus = reveal && [$("go"), $("input")].includes(document.activeElement);
+  showCard(reveal);
+  if (moveFocus) $("flip").focus({preventScroll:true});
   const output = $("result");
   output.classList.remove("animate");
   void output.offsetWidth;
@@ -189,6 +227,7 @@ $("input").onkeydown = event => {
 };
 $("input").oninput = () => {
   current = null;
+  showCard(false);
   announce("");
   render();
 };
@@ -252,7 +291,7 @@ $("saved").onclick = () => showSaved(true);
 $("grammar-view").onclick = () => showGrammar(true);
 $("breakdown-view").onclick = () => showGrammar(false);
 $("input").value = examples[0];
-translate();
+translate(false);
 
 const overlay = $("launch");
 let introTimer;

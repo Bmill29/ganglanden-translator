@@ -379,3 +379,44 @@ textarea::placeholder, #result:empty::before { color: #657775; }
 @keyframes sign { from {opacity:0; transform:translateY(35%); filter:blur(7px)} to {opacity:1; transform:none; filter:none} }
 @keyframes exit-stage { to {opacity:0; transform:scale(1.08)} }
 #dictionary-status {display:block;color:#456862;font-size:12px;margin:10px 0 6px;line-height:1.5}
+
+.card-scene { perspective: 1200px; }
+#flashcard {
+  grid-template-columns: minmax(0, 1fr);
+  transform-style: preserve-3d;
+  transition: transform .52s cubic-bezier(.35,.05,.25,1);
+}
+#flashcard > .panel { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+#flashcard > .out { transform: rotateY(180deg); border-left: 0; cursor: pointer; }
+#flashcard.flipped { transform: rotateY(180deg); }
+#flashcard > [inert] { pointer-events: none; }
+#flip { border: 1px solid var(--line); border-radius: 12px; }
+.bar { flex-wrap: wrap; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { #flashcard { transition: none; } }
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e4f3ed;
+  --teal: #29665e;
+  --muted: #acc6be;
+  --line: #37504e;
+}
+[data-theme="dark"] body { background: #112124; }
+[data-theme="dark"] .sheet,
+[data-theme="dark"] [aria-pressed="true"]:is(.tabs button, .notes-views button) {
+  background: #243c3e;
+  border-color: var(--line);
+}
+[data-theme="dark"] .tabs, [data-theme="dark"] .notes-views { background: #1b3033; }
+[data-theme="dark"] .out { background: #22463d; color: #dcf6e8; }
+[data-theme="dark"] :is(.brand-dot, h1 em, #dictionary-status, textarea::placeholder) { color: #a2d9c2; }
+[data-theme="dark"] :is(.note, .grammar-note, .entry, #topics button) { border-color: var(--line); }
+[data-theme="dark"] :is(.actions button, .entry button) {
+  background: #193630;
+  border-color: #49716a;
+  box-shadow: 0 2px 0 #122925;
+}
+[data-theme="dark"] :is(.actions button[aria-pressed="true"], .actions button.confirmed) { background: var(--teal); }
+[data-theme="dark"] .parts span:not(.start, .end, .suffix) { background: #2a4447; }
+[data-theme="dark"] :is(#example, #clear):hover { background: #30494c; }
+[data-theme="dark"] :is(.note strong, .grammar-note h3, .entry strong) { color: #bce9d7; }
