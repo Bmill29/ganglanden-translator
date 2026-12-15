@@ -10,13 +10,20 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Ganglanden">
   <title>Ganglanden · Word translator</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=5">
   <script src="language.js?v=4" defer></script>
-  <script src="app.js?v=4" defer></script>
+  <script src="app.js?v=5" defer></script>
 </head>
 <body>
   <section id="launch" class="gang-launch" aria-label="Ganglanden opening animation" hidden>
-    <div class="gang-reveal" aria-hidden="true"><img src="icon-192.png" width="112" height="112" alt=""><strong>ganglanden<span>.</span></strong></div>
+    <div class="stage" aria-hidden="true">
+      <div class="orbit"></div><div class="orbit outer"></div>
+      <div class="glints"><i>✦</i><i>✧</i><i>✦</i><i>✧</i></div>
+      <div class="letters">
+        <div class="key ta"><b>ta</b></div><div class="key co"><b>co</b></div><div class="key en"><b>en</b></div>
+      </div>
+      <div class="signature">ganglanden<span>.</span></div>
+    </div>
     <button id="skip-intro" type="button">Skip intro</button>
   </section>
   <header>
@@ -32,7 +39,7 @@
     <section id="work" aria-label="Translator">
       <div class="intro">
         <h1>English, <em>flipped.</em></h1>
-        <div class="tiles" aria-hidden="true"><span>co</span><span>ta</span><span>en</span></div>
+        <button class="tiles" id="replay" aria-label="Replay intro" title="Replay intro"><span>co</span><span>ta</span><span>en</span></button>
       </div>
       <div class="sheet">
         <div class="panels">

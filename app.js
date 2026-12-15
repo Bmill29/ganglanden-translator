@@ -254,21 +254,35 @@ $("breakdown-view").onclick = () => showGrammar(false);
 $("input").value = examples[0];
 translate();
 
-if (!reducedMotion.matches) {
-  const overlay = $("launch");
-  const header = document.querySelector("header");
-  const main = document.querySelector("main");
+const overlay = $("launch");
+let introTimer;
+let previousFocus;
 
-  function closeIntro() {
-    if (overlay.classList.contains("closing")) return;
-    clearTimeout(timeout);
-    overlay.classList.add("closing");
-    header.inert = main.inert = false;
-    setTimeout(() => { overlay.hidden = true; }, 200);
-  }
-
-  overlay.hidden = false;
-  header.inert = main.inert = true;
-  $("skip-intro").onclick = closeIntro;
-  const timeout = setTimeout(closeIntro, 1350);
+function closeIntro() {
+  if (overlay.hidden || overlay.classList.contains("closing")) return;
+  clearTimeout(introTimer);
+  overlay.classList.add("closing");
+  document.body.classList.remove("showing-intro");
+  document.querySelector("header").inert = document.querySelector("main").inert = false;
+  previousFocus?.focus({preventScroll:true});
+  setTimeout(() => { overlay.hidden = true; }, reducedMotion.matches ? 0 : 290);
 }
+
+function playIntro() {
+  if (!overlay.hidden) return;
+  stopReading();
+  previousFocus = document.activeElement;
+  overlay.classList.remove("closing");
+  overlay.hidden = false;
+  document.body.classList.add("showing-intro");
+  document.querySelector("header").inert = document.querySelector("main").inert = true;
+  $("skip-intro").focus({preventScroll:true});
+  introTimer = setTimeout(closeIntro, 3250);
+}
+
+$("replay").onclick = playIntro;
+$("skip-intro").onclick = closeIntro;
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeIntro();
+});
+if (!reducedMotion.matches) playIntro();
