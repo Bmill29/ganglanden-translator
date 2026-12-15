@@ -286,3 +286,19 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape") closeIntro();
 });
 if (!reducedMotion.matches) playIntro();
+async function loadDictionary() {
+  const status = $("dictionary-status");
+  try {
+    const response = await fetch("words.json?v=1");
+    if (!response.ok) throw Error("Dictionary unavailable");
+    dictionary = new Map(Object.entries(await response.json()));
+    if (current) {
+      current = convertToGanglanden(current.sentence);
+      render();
+    }
+    status.textContent = "CMU pronunciation dictionary · " + dictionary.size.toLocaleString("en-US") + " words";
+  } catch {
+    status.textContent = "Dictionary unavailable · Using built-in rules";
+  }
+}
+loadDictionary();
