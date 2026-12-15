@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-const examples = ["Taco, hello, cat!", "Happy little dog.", "I like banana pizza.", "Good morning, my friend."];
+const examples = ["I love eating tacos with my friends.", "Taco, banana, computer, calculator.", "Cat, dog, school, fish.", "Play, playing, played, running."];
 const storageKey = "ganglanden-saved-v1";
 let saved = [];
 try {
@@ -51,14 +51,15 @@ function makeBreakdown(word) {
     return "middle";
   });
   word.parts.forEach((part, index) => add(part, colors[index]));
-  if (last === 0) return parts;
+  if (last === 0 && word.parts[0] === word.text && !word.ending) return parts;
   add("→", "swap");
   const swappedColors = swapEnds(colors);
   word.swapped.forEach((part, index) => add(part, swappedColors[index]));
-  if (!word.single) add("en", "suffix");
+  if (word.addEn) add("en", "suffix");
+  if (word.ending) add(word.ending, "middle");
   return parts;
 }
-const topicButtons = Object.entries({ all: "All words", parts: "Swap + en", sound: "One syllable" }).map(([topic, text]) => {
+const topicButtons = Object.entries({ all: "All words", parts: "Syllables", sound: "Short words", endings: "Endings" }).map(([topic, text]) => {
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = text;
@@ -84,21 +85,16 @@ function renderNotes() {
     title.textContent = word.source + " → " + word.output;
     line.append(title, makeBreakdown(word));
     breakdown.append(line);
-    if (activeTopic !== "all" && word.single !== (activeTopic === "sound")) continue;
+    const topic = word.rule === "Syllable swap" ? "parts" : "sound";
+    if (activeTopic === "endings" ? !word.ending : activeTopic !== "all" && activeTopic !== topic) continue;
     const item = document.createElement("article");
     item.className = "grammar-note";
     const heading = document.createElement("h3");
     const rule = document.createElement("small");
     const reason = document.createElement("p");
-    rule.textContent = word.single ? "One syllable" : "Swap + en";
+    rule.textContent = word.rule + (word.ending ? " · -" + word.ending : "");
     heading.textContent = word.source + " → " + word.output;
-    if (!word.single) {
-      reason.textContent = "Swap the outside parts (" + word.parts.join(" · ") + " → " + word.swapped.join(" · ") + "), then add en.";
-    } else if (word.parts.length === 1) {
-      reason.textContent = "This word has no separate parts to swap, so its spelling stays the same.";
-    } else {
-      reason.textContent = "Swap the sound parts (" + word.parts.join(" · ") + " → " + word.swapped.join(" · ") + ") and spell the result without adding en.";
-    }
+    reason.textContent = word.explanation;
     item.append(rule, heading, reason);
     details.append(item);
   }
