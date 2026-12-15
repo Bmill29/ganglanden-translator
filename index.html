@@ -10,9 +10,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Ganglanden">
   <title>Ganglanden · Word translator</title>
-  <link rel="stylesheet" href="style.css?v=7">
-  <script src="language.js?v=7" defer></script>
-  <script src="app.js?v=7" defer></script>
+  <link rel="stylesheet" href="style.css?v=8">
+  <script src="language.js?v=8" defer></script>
+  <script src="app.js?v=8" defer></script>
 </head>
 <body>
   <section id="launch" class="gang-launch" aria-label="Ganglanden opening animation" hidden>
@@ -30,10 +30,14 @@
     <nav aria-label="Ganglanden">
       <span class="brand"><img src="icon-192.png" width="34" height="34" alt=""><span>ganglanden<span class="brand-dot">.</span></span></span>
       <div class="tabs">
-        <button id="theme" type="button" aria-label="Dark mode" aria-pressed="false">Dark</button>
+
         <button id="translator" aria-pressed="true" aria-controls="work">Translator</button>
         <button id="saved" aria-pressed="false" aria-controls="library">Saved <span id="count" class="count" hidden>0</span></button>
       </div>
+    <button id="theme" type="button" aria-label="Switch theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
     </nav>
   </header>
   <main>
@@ -65,7 +69,7 @@
         </div>
         <div class="bar">
           <button id="example"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path stroke-width="3.3" d="M8 8h.01M12 12h.01M16 16h.01"/></svg>Try an example</button>
-          <button id="flip" type="button" aria-controls="flashcard" hidden>↻ Show English</button>
+          <button id="flip" type="button" aria-controls="flashcard" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>English</button>
           <button id="go"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg>Translate</button>
         </div>
       </div>
@@ -78,10 +82,10 @@
             <button id="grammar-view" aria-controls="grammar-panel" aria-pressed="false">Tell me why</button>
           </div>
         </div>
-        <small id="dictionary-status" role="status">Loading pronunciation dictionary…</small>
+
         <div id="notes"></div>
         <div id="grammar-panel" hidden>
-          <div id="topics" role="group" aria-label="Filter by grammar topic"></div>
+          <small id="dictionary-status" role="status">Loading pronunciation dictionary…</small><div id="topics" role="group" aria-label="Filter by grammar topic"></div>
           <div id="grammar-results" aria-live="polite"></div>
         </div>
       </section>

@@ -131,15 +131,18 @@ function showCard(translated) {
   card.classList.toggle("flipped", translated);
   card.firstElementChild.inert = translated;
   card.lastElementChild.inert = !translated;
-  $("flip").hidden = !current;
-  $("flip").textContent = translated ? "↻ Show English" : "↻ Show Ganglanden";
+  $("flip").hidden = !translated;
   $("go").hidden = translated;
 }
 
-$("flip").onclick = () => showCard(!$("flashcard").classList.contains("flipped"));
+$("flip").onclick = () => {
+  const returnFocus = document.activeElement === $("flip");
+  showCard(!$("flashcard").classList.contains("flipped"));
+  if (returnFocus) $("go").focus({preventScroll:true});
+};
 $("flashcard").onclick = event => {
   if (current && !event.target.closest("button, textarea, label") && !getSelection()?.toString()) {
-    $("flip").click();
+    showCard(!$("flashcard").classList.contains("flipped"));
   }
 };
 
@@ -149,7 +152,6 @@ try { chosenTheme = localStorage.getItem("ganglanden-theme"); } catch {}
 function applyTheme() {
   const dark = (chosenTheme || (themePreference.matches ? "dark" : "light")) === "dark";
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  $("theme").textContent = dark ? "Light" : "Dark";
   $("theme").setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
   document.querySelector('meta[name="theme-color"]').content = dark ? "#112124" : "#f5f7f3";
 }
@@ -221,7 +223,7 @@ function showSaved(open) {
   }
 }
 
-$("go").onclick = translate;
+$("go").onclick = () => translate();
 $("input").onkeydown = event => {
   if ((event.ctrlKey || event.metaKey) && event.key === "Enter") translate();
 };
@@ -341,3 +343,22 @@ async function loadDictionary() {
   }
 }
 loadDictionary();
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button || reducedMotion.matches || button.disabled) return;
+  const target = button.hidden ? $("go").hidden ? $("flip") : $("go") : button;
+  target.animate([
+    { transform: "scale(.94)" },
+    { transform: "scale(1.035)", offset: .6 },
+    { transform: "scale(1)" }
+  ], { duration: 280, easing: "ease-out" });
+  const icon = target.querySelector("svg");
+  if (icon && target.id !== "theme") {
+    icon.animate([
+      { transform: "rotate(-14deg) scale(.8)" },
+      { transform: "rotate(8deg) scale(1.2)" },
+      { transform: "none" }
+    ], { duration: 360, easing: "ease-out" });
+  }
+});
