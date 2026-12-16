@@ -139,19 +139,78 @@ function baseTranslation(base) {
   return {parts, swapped, text:swapped.join("")+"en", rule, explanation, addEn:true};
 }
 
+const expressions = new Map([
+  ["thank you","kayoten"], ["good morning","domorgen"], ["good night","doniten"],
+  ["i love you","iveloyen"], ["what's up","suwaten"], ["excuse me","zemiken"]
+]);
+const digits = ["0","eon","wot","reeth","rofu","vife","xis","vense","teigh","neni"];
+const numberWords = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+const tens = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+const numbers = new Map(numberWords.map((name,index) => [name,String(index)]));
+tens.forEach((name,index) => numbers.set(name,String((index+2)*10)));
+const verbs = new Set(("love play eat run go see hear feel talk walk say tell ask come jump swim dance sing sleep like want need have do make take give get live move look find know think write read draw learn teach work help cook watch buy drink bring drive ride call stop start wait use try smile laugh sit stand open close keep send speak listen study enjoy build change wish visit save translate win lose fly throw catch kick hit meet leave stay want show wear wash clean am is are was were be been being can will did does has had went saw ate ran").split(" "));
+const determiners = new Set("a an the my your his her our their this that these those".split(" "));
+
+const tokenPattern = /\b(?:thank[ \t]+you|good[ \t]+(?:morning|night)|i[ \t]+love[ \t]+you|what['’]s[ \t]+up|excuse[ \t]+me)\b(?!['’][a-z])|\b(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[ \t-]+(?:one|two|three|four|five|six|seven|eight|nine)\b|[a-z]+(?:['’][a-z]+)*|\d+/gi;
+
+function simpleWord(parts, swapped, rule, explanation) {
+  return {parts, swapped, text:swapped.join(" "), rule, explanation};
+}
+
+function translateToken(key, previous, source) {
+  if (expressions.has(key)) {
+    const hint = key === "thank you" ? " Join ka + yo + t + en." : "";
+    return simpleWord(key.split(" "),[expressions.get(key)],"Expression","Say the whole phrase as one word."+hint);
+  }
+  if (key === "already") return simpleWord([key],["ya"],"Borrowed word","Ya means already in Spanish.");
+  const pair = key.split(/[ -]/);
+  let numeral = numbers.get(key) ?? key;
+  if (pair.length === 2 && tens.includes(pair[0])) numeral = numbers.get(pair[0])[0]+numbers.get(pair[1]);
+  if (/^\d+$/.test(numeral)) {
+    if (numeral.length > 2) return simpleWord([key],[key],"Number","Keep numbers with three or more digits as written.");
+    const names = [...numeral].map(digit => digits[digit]);
+    return simpleWord([...numeral],names,"Number","Read each digit in order."+(numeral.includes("0") ? " Zero keeps its symbol for now." : ""));
+  }
+  const nounContext = determiners.has(previous) || numbers.has(previous) || /^\d+$/.test(previous);
+  const name = /^[A-Z][a-z]+$/.test(source) && !verbs.has(key) && !Object.hasOwn(special,key) &&
+    (nounContext || previous === "named" || !dictionary.has(key) || /^(james|chris|thomas|charles|luis|alex|mia|zoe|grace|emma|noah|brad)$/.test(key));
+  let {base,ending} = separateEnding(key);
+  if (name || verbs.has(key) || (nounContext && wholeWords.has(key))) { base=key; ending=""; }
+  if (key === "building" && !nounContext) { base="build"; ending="ing"; }
+  const word = baseTranslation(base);
+  const verb = !name && (!nounContext || ending === "ing") &&
+    (verbs.has(base) || ending === "ing" || ending === "ed");
+  if (verb) {
+    const stem = word.addEn ? word.swapped.join("") : word.text.endsWith("en") ? word.text.slice(0,-2) : base;
+    const suffix = base !== "love" && /[aeiou]$/.test(stem) ? "ly" : "y";
+    const tail = ending === "ing" ? "in" : ending;
+    const action = stem+suffix;
+    const explanation = "Use "+stem+" + "+suffix+" for the action. Say the ending like ee."+
+      (tail === "in" ? " Add in to show it is happening now. Say "+action+"-in." : tail ? " Then add -"+tail+"." : "");
+    return {parts:word.parts, swapped:word.addEn ? word.swapped : [stem], suffix, ending:tail, text:action, rule:"Verb", explanation};
+  }
+  if ((name || nounContext) && word.rule === "Short word") {
+    return simpleWord([base],[base+"en"+ending],"Noun","Keep the short name or noun together and add en."+ (ending ? " Then add "+ending+"." : ""));
+  }
+  return {...word, ending, explanation:word.explanation+(ending ? " Add -"+ending+" after "+word.text+"." : "")};
+}
+
 function convertToGanglanden(sentence) {
   const words = [];
-  const result = sentence.replace(/[A-Za-z]+(?:['’][A-Za-z]+)*/g, source => {
-    const {base, ending} = separateEnding(source.toLowerCase().replace(/’/g, "'"));
-    const translation = baseTranslation(base);
-    let output = translation.text + ending;
-    if (source.length > 1 && source === source.toUpperCase()) output = output.toUpperCase();
-    else if (/^[A-Z]/.test(source)) output = output[0].toUpperCase()+output.slice(1);
-    const count = syllables(base);
-    const note = count && !Object.hasOwn(special,base) && !Object.hasOwn(fixedParts,base) ? " The dictionary lists "+count+" syllable"+(count===1?"":"s")+" for "+base+"." : "";
-    const explanation = translation.explanation + note + (ending ? " Translate "+base+" first, then attach -"+ending+" to "+translation.text+"." : "");
-    words.push({...translation, source, output, ending, explanation});
+  let previous = "";
+  let end = 0;
+  const result = sentence.replace(tokenPattern, (source,offset) => {
+    if (/[.!?,;\n]/.test(sentence.slice(end,offset))) previous="";
+    const key = source.toLowerCase().replace(/’/g,"'").replace(/[ \t]+/g," ");
+    const word = translateToken(key,previous,source);
+    previous=key;
+    end=offset+source.length;
+    let output = word.text+(word.ending || "");
+    if (source.length > 1 && /[A-Z]/.test(source) && source === source.toUpperCase()) output=output.toUpperCase();
+    else if (/^[A-Z]/.test(source)) output=output[0].toUpperCase()+output.slice(1);
+    words.push({...word,source,output});
     return output;
   });
-  return {sentence, result, words};
+  return {sentence,result,words};
 }
+

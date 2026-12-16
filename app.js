@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-const examples = ["I love eating tacos with my friends.", "Taco, banana, computer, calculator.", "Cat, dog, school, fish.", "Play, playing, played, running."];
+const examples = ["I love eating tacos with my friends.", "Thank you! I love you.", "21 tacos, 42 friends.", "I already love my dog.", "Cat, dog, school, fish.", "Play, playing, played, running."];
 const storageKey = "ganglanden-saved-v1";
 let saved = [];
 try {
@@ -55,11 +55,12 @@ function makeBreakdown(word) {
   add("→", "swap");
   const swappedColors = swapEnds(colors);
   word.swapped.forEach((part, index) => add(part, swappedColors[index]));
+  if (word.suffix) add(word.suffix, "suffix");
   if (word.addEn) add("en", "suffix");
   if (word.ending) add(word.ending, "middle");
   return parts;
 }
-const topicButtons = Object.entries({ all: "All words", parts: "Syllables", sound: "Short words", endings: "Endings" }).map(([topic, text]) => {
+const topicButtons = Object.entries({ all: "All words", parts: "Syllables", sound: "Short words", verbs: "Verbs", phrases: "Expressions", numbers: "Numbers", endings: "Endings" }).map(([topic, text]) => {
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = text;
@@ -85,14 +86,14 @@ function renderNotes() {
     title.textContent = word.source + " → " + word.output;
     line.append(title, makeBreakdown(word));
     breakdown.append(line);
-    const topic = word.rule === "Syllable swap" ? "parts" : "sound";
+    const topic = ({ Verb:"verbs", Expression:"phrases", "Borrowed word":"phrases", Number:"numbers", "Syllable swap":"parts" })[word.rule] || "sound";
     if (activeTopic === "endings" ? !word.ending : activeTopic !== "all" && activeTopic !== topic) continue;
     const item = document.createElement("article");
     item.className = "grammar-note";
     const heading = document.createElement("h3");
     const rule = document.createElement("small");
     const reason = document.createElement("p");
-    rule.textContent = word.rule + (word.ending ? " · -" + word.ending : "");
+    rule.textContent = word.rule + (word.suffix ? " · -" + word.suffix : "") + (word.ending ? " · -" + word.ending : "");
     heading.textContent = word.source + " → " + word.output;
     reason.textContent = word.explanation;
     item.append(rule, heading, reason);
@@ -120,7 +121,7 @@ function render() {
   renderSaveState();
   $("result").textContent = current?.result || "";
   $("length").textContent = $("input").value.length + " / 500";
-  $("go").disabled = !/[A-Za-z]/.test($("input").value);
+  $("go").disabled = !/[A-Za-z0-9]/.test($("input").value);
   for (const id of ["listen", "copy", "save"]) $(id).disabled = !current;
   document.querySelector(".notes").hidden = !current;
   renderNotes();
@@ -165,7 +166,7 @@ applyTheme();
 
 function translate(reveal = true) {
   const text = $("input").value.trim();
-  if (!/[A-Za-z]/.test(text)) return;
+  if (!/[A-Za-z0-9]/.test(text)) return;
   current = convertToGanglanden(text);
   announce("");
   render();
@@ -362,3 +363,4 @@ document.addEventListener("click", event => {
     ], { duration: 360, easing: "ease-out" });
   }
 });
+
