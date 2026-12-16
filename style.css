@@ -276,31 +276,32 @@ textarea::placeholder, #result:empty::before { color: #657775; }
   place-items:center;
   width:min(94vw,102dvh,750px);
   aspect-ratio:1;
-  translate:0 -4dvh;
+  translate:0 -5dvh;
   font-size:min(20vw,21dvh,150px);
   perspective:1100px;
 }
 .orbit {
   position:absolute;
-  width:107%;
-  height:56%;
+  width:97%;
+  height:49%;
   border:1px solid #95dfc94f;
   border-radius:50%;
   rotate:-18deg;
   box-shadow:0 0 45px #97e5bc0c, inset 0 0 55px #97e5bc0c;
+  mask-image:linear-gradient(black 64%, transparent 91%);
   animation:orbit 3.35s ease-out both;
 }
 .orbit::after {
   content:""; position:absolute; top:50%; left:-4px;
   width:7px; height:7px; background:#bcebd0; border-radius:50%; box-shadow:0 0 18px #adffe3;
 }
-.outer { width:140%; height:73%; rotate:18deg; opacity:.48; }
+.outer { width:112%; height:66%; rotate:18deg; opacity:.48; }
 .glints { position:absolute; inset:0; }
 .glints i { position:absolute; color:#ffdcaf; font:normal .34em Georgia; animation:glow 1.3s 1.45s both; }
 .glints i:nth-child(1) { top:22%; left:20%; }
 .glints i:nth-child(2) { top:59%; left:8%; animation-delay:1.7s; }
 .glints i:nth-child(3) { top:30%; right:10%; animation-delay:1.58s; }
-.glints i:nth-child(4) { top:72%; right:24%; animation-delay:1.88s; }
+.glints i:nth-child(4) { top:62%; right:7%; animation-delay:1.88s; }
 .letters { position:absolute; inset:0; display:grid; place-items:center; transform-style:preserve-3d; }
 .key {
   position:absolute;
@@ -344,7 +345,7 @@ textarea::placeholder, #result:empty::before { color: #657775; }
 }
 .key b { font-size:.56em; font-weight:inherit; letter-spacing:-.045em; }
 .signature {
-  position:absolute; top:70%;
+  position:absolute; top:71%; white-space:nowrap;
   font:bold .57em/1 var(--serif); letter-spacing:-.068em;
   text-shadow:0 .09em .3em #03191a66;
   animation:sign .72s 1.88s cubic-bezier(.16,.92,.24,1) both;
@@ -471,3 +472,4 @@ textarea, #result { line-height:1.28; margin:18px 0; }
   nav:has(#count:not([hidden])) .brand img { display:block; }
   nav:has(#count:not([hidden])) .brand > span { display:none; }
 }
+
